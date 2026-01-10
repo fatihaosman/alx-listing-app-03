@@ -1,18 +1,65 @@
-import React from "react";
+import axios from "axios";
+import { useEffect, useState } from "react";
 import PropertyCard from "@/components/layout/PropertyCard";
-import { PROPERTYLISTINGSAMPLE } from "@/constants";
 
-const Home: React.FC = () => {
+interface Property {
+  id: string;
+  title: string;
+  location: string;
+  price: number;
+  image: string;
+}
+
+export default function Home() {
+  const [properties, setProperties] = useState<Property[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchProperties = async () => {
+      try {
+        const response = await axios.get("/api/properties");
+        setProperties(response.data);
+      } catch (error) {
+        console.error("Error fetching properties:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProperties();
+  }, []);
+
+  if (loading) {
+    return <p className="text-center mt-10">Loading...</p>;
+  }
+
   return (
-    <div className="max-w-7xl mx-auto p-6 grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-      {PROPERTYLISTINGSAMPLE.map((property, index) => (
-        <PropertyCard key={index} property={property} />
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      {properties.map((property) => (
+        <PropertyCard key={property.id} property={property} />
       ))}
     </div>
   );
-};
+}
 
-export default Home;   
+
+
+
+// import React from "react";
+// import PropertyCard from "@/components/layout/PropertyCard";
+// import { PROPERTYLISTINGSAMPLE } from "@/constants";
+
+// const Home: React.FC = () => {
+//   return (
+//     <div className="max-w-7xl mx-auto p-6 grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+//       {PROPERTYLISTINGSAMPLE.map((property, index) => (
+//         <PropertyCard key={index} property={property} />
+//       ))}
+//     </div>
+//   );
+// };
+
+// export default Home;   
 
 
 
